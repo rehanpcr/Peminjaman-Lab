@@ -10,7 +10,7 @@ export function mount(canvas) {
             datasets: [{
                 label: 'Peminjaman',
                 data: Object.values(series),
-                backgroundColor: donut ? ['#edae49', '#0c8179', '#bc5661', '#8873b8', '#698097'] : '#0c8179',
+                backgroundColor: donut ? ['#d97706', '#16a34a', '#dc2626', '#ea580c', '#64748b'] : Object.keys(series).map((_, index, months) => index === months.length - 1 ? '#2563eb' : '#bfdbfe'),
                 borderRadius: donut ? 0 : 5,
             }],
         },

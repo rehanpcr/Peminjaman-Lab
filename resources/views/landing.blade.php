@@ -1,20 +1,36 @@
 <x-shell title="Reservasi fasilitas kampus" public>
-    <section class="hero">
-        <div><span class="hero-label"><i data-lucide="building-2"></i> Fasilitas kampus</span>
-        <h1>Pesan ruang untuk kegiatan kampus Anda.</h1>
-        <p>Temukan ruang dan laboratorium, periksa ketersediaan, dan ajukan peminjaman dalam satu portal.</p>
-        <a class="button" href="{{ auth()->check() ? route('dashboard') : route('login') }}">Buka portal <i data-lucide="arrow-right"></i></a></div>
-        <div class="hero-art" aria-hidden="true"><div class="hero-tile"><i data-lucide="calendar-days"></i></div><div class="hero-tile"><i data-lucide="door-open"></i></div><div class="hero-tile"><i data-lucide="building-2"></i></div><div class="hero-tile"><i data-lucide="check"></i></div></div>
-    </section>
-    <section class="section-space"><h2>Fasilitas tersedia</h2>
-        <div class="card-grid">
-            @forelse ($rooms as $room)<article class="card"><span class="tile-icon"><i data-lucide="door-open"></i></span><h3>{{ $room->name }}</h3><p>{{ $room->building->name }} · {{ $room->capacity }} peserta</p></article>
-            @empty<p>Daftar fasilitas akan tampil setelah ditambahkan.</p>@endforelse
-        </div>
-    </section>
-    <section class="section-space"><h2>Cara meminjam</h2><div class="card-grid">
-        <article class="card"><h3>Periksa jadwal</h3><p>Pilih fasilitas dan cari waktu yang tersedia di kalender.</p></article>
-        <article class="card"><h3>Kirim pengajuan</h3><p>Isi jadwal, jumlah peserta, dan keperluan kegiatan.</p></article>
-        <article class="card"><h3>Tunggu keputusan</h3><p>Pantau status dan keputusan Admin melalui notifikasi.</p></article>
-    </div></section>
+    <div class="landing-page">
+        <section class="landing-hero">
+            <p class="design-eyebrow"><i data-lucide="calendar-days" aria-hidden="true"></i> Peminjaman fasilitas kampus</p>
+            <h1>Ruang untuk kegiatan kampus Anda</h1>
+            <p>Temukan ruangan dan laboratorium, cek jadwal, lalu ajukan peminjaman untuk kegiatan akademik.</p>
+            <a class="button outline-button" href="#fasilitas">Lihat Fasilitas</a>
+        </section>
+        <section id="fasilitas" class="section-space">
+            <div class="intro">
+                <h2>Fasilitas unggulan</h2>
+                <a href="{{ auth()->check() ? route('catalog') : route('login') }}">Lihat semua fasilitas</a>
+            </div>
+            <div class="card-grid landing-facilities">
+                @forelse ($rooms as $room)
+                    <article class="card facility-preview">
+                        <p class="facility-type">{{ $room->type === 'laboratorium' ? 'Laboratorium' : 'Ruangan' }}</p>
+                        <h3>{{ $room->name }}</h3>
+                        <p>{{ $room->building->name }} · Lantai {{ $room->floor }} · {{ $room->capacity }} peserta</p>
+                        @if(auth()->user()?->isAdmin())
+                            <a class="button outline-button" href="{{ route('calendar', ['room_id' => $room->id]) }}">Lihat jadwal</a>
+                        @else
+                            <a class="button outline-button" href="{{ auth()->check() ? route('bookings.create', ['room_id' => $room->id]) : route('login') }}">Ajukan Peminjaman</a>
+                        @endif
+                    </article>
+                @empty
+                    <p>Daftar fasilitas akan tampil setelah ditambahkan.</p>
+                @endforelse
+            </div>
+        </section>
+        <section class="landing-steps section-space">
+            <h2>Cara meminjam</h2>
+            <ol><li><span aria-hidden="true">1</span>Pilih fasilitas</li><li><span aria-hidden="true">2</span>Ajukan jadwal</li><li><span aria-hidden="true">3</span>Pantau persetujuan</li></ol>
+        </section>
+    </div>
 </x-shell>

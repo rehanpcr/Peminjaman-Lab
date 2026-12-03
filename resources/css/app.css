@@ -1,5 +1,8 @@
 @import 'tailwindcss';
+@import './design-tokens.css';
 @import './campus.css';
+@import './workspace.css';
+@import './pages.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

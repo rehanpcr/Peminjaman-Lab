@@ -59,7 +59,36 @@ npm audit
 
 PHPUnit menggunakan SQLite in-memory secara bawaan dan memerlukan ekstensi PDO SQLite. Untuk menjalankan dua pengujian konkurensi, gunakan database MySQL khusus pengujian yang namanya berakhiran `_test`. Atur variabel lingkungan `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` untuk database tersebut. Suite pengujian menjalankan migrasi dan mereset skema pengujian.
 
+### Menjalankan suite pada MySQL terisolasi
+
+Buat schema kosong misalnya `campus_booking_test` pada MySQL 8 dengan InnoDB. Buat akun khusus pengujian dengan izin migrasi dan perubahan data hanya pada schema itu. Gunakan terminal PowerShell terpisah dari server aplikasi dan isi host serta port sesuai instance pengujian. Pastikan nama database dan akun efektif sudah benar sebelum menjalankan suite.
+
+```powershell
+$env:DB_CONNECTION = 'mysql'
+$env:DB_HOST = '127.0.0.1'
+$env:DB_PORT = '3306'
+$env:DB_DATABASE = 'campus_booking_test'
+$env:DB_USERNAME = 'campus_booking_test'
+$env:DB_URL = ''
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Kata sandi database pengujian' -AsSecureString)).Password
+try { php vendor/bin/phpunit } finally { Remove-Item Env:DB_PASSWORD }
+```
+
+Suite MySQL membangun ulang skema tersebut. Gunakan database pengujian yang boleh dihapus dan periksa bahwa laporan menandai dua kasus `RoomConcurrencyTest` sebagai lulus.
+
+## Operasi dan troubleshooting
+
+- Jika aplikasi menampilkan error koneksi, periksa bahwa MySQL berjalan, port sesuai, PDO MySQL aktif, dan akun dapat mengakses database yang dipilih.
+- Jika muncul error aset Vite, gunakan versi Node yang memenuhi syarat paket dan ulangi `npm ci` serta `npm run build`. Web root Laragon harus menunjuk ke `public`.
+- Aktifkan HTTPS dengan sertifikat tepercaya sebelum membuka aplikasi di luar loopback. Simpan `.env`, kunci, dump dan log privat di luar web root. Pengguna runtime sebaiknya terpisah dari akun migrasi. Batasi grant audit menjadi SELECT dan INSERT.
+- Untuk demo, ikuti [panduan data dan skenario sintetis](docs/DEMO_GUIDE.md). Laporan tersedia dalam aplikasi. Pengiriman email reset memerlukan SMTP yang dikonfigurasi.
+
 ## Dokumentasi
 
 - [Matriks kebutuhan fungsional dan keamanan](docs/requirements.md)
 - [Kontrol keamanan, verifikasi, dan panduan deployment](docs/security.md)
+- [Penerimaan proyek dan status rilis](docs/FINAL_PROJECT_ACCEPTANCE_REPORT.md)
+
+## Verifikasi Phase 10
+
+Kandidat demo akademik telah diuji pada Chrome, Edge, Firefox dan MySQL 8. Lingkungan uji memverifikasi HTTPS dan pemulihan kata sandi melalui SMTP lokal. Lihat [penerimaan akhir](docs/FINAL_PROJECT_ACCEPTANCE_REPORT.md) dan [catatan rilis](docs/FINAL_RELEASE_NOTES.md).

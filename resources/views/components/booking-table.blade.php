@@ -1,5 +1,5 @@
 @props(['bookings', 'admin' => false])
-<div class="table-wrap"><table>
+<div class="table-wrap" role="region" aria-label="Tabel peminjaman" tabindex="0"><table>
 <thead><tr><th scope="col">Peminjaman</th><th scope="col">Fasilitas</th>@if($admin)<th scope="col">Peminjam</th>@endif<th scope="col">Mulai</th><th scope="col">Status</th></tr></thead>
 <tbody>
 @forelse($bookings as $booking)

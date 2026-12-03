@@ -1,71 +1,82 @@
-@props(['title' => 'CampusBooking', 'public' => false])
+@props(['title' => 'CampusBooking', 'public' => false, 'showErrors' => true])
 @php
     $account = auth()->user();
     $admin = $account?->isAdmin();
     $enrolling = $admin && ! $account->hasEnabledTwoFactorAuthentication();
     $links = $admin ? [
-        'Dashboard' => ['dashboard', 'layout-dashboard'], 'Peminjaman' => ['bookings.index', 'clipboard-list'],
-        'Pembatalan' => ['cancellations', 'calendar-x'], 'Kalender' => ['calendar', 'calendar-days'],
-        'Gedung' => ['admin.buildings.index', 'building-2'], 'Ruangan & Lab' => ['admin.rooms.index', 'door-open'],
-        'Jadwal Blokir' => ['admin.blocks.index', 'lock-keyhole'], 'Pengguna' => ['admin.accounts.index', 'users'],
-        'Laporan' => ['reports', 'chart-no-axes-column'], 'Audit Log' => ['audit', 'shield-check'],
+        'dashboard' => 'Dashboard', 'bookings.index' => 'Pengajuan Peminjaman',
+        'cancellations' => 'Permintaan Pembatalan', 'admin.rooms.index' => 'Pengelolaan Fasilitas',
+        'admin.blocks.index' => 'Blokir Jadwal', 'admin.accounts.index' => 'Pengelolaan Pengguna',
+        'reports' => 'Laporan', 'audit' => 'Audit Log', 'profile' => 'Profil',
+        'admin.buildings.index' => 'Gedung', 'calendar' => 'Kalender Jadwal', 'notifications' => 'Notifikasi',
     ] : [
-        'Dashboard' => ['dashboard', 'layout-dashboard'], 'Daftar Fasilitas' => ['catalog', 'door-open'],
-        'Kalender Jadwal' => ['calendar', 'calendar-days'], 'Ajukan Peminjaman' => ['bookings.create', 'square-plus'],
-        'Riwayat Peminjaman' => ['bookings.index', 'history'],
+        'dashboard' => 'Dashboard', 'catalog' => 'Fasilitas dan Jadwal',
+        'bookings.index' => 'Riwayat Peminjaman', 'notifications' => 'Notifikasi', 'profile' => 'Profil',
+        'calendar' => 'Kalender Jadwal', 'bookings.create' => 'Ajukan Peminjaman',
     ];
+    $links = ($enrolling ? [] : $links) + ['security' => 'Keamanan Akun'];
+    $roleLabel = $admin ? 'Admin' : 'User';
+    $pageTitle = request()->routeIs('dashboard') ? ($admin ? 'Dasbor Admin' : 'Dasbor Pengguna') : $title;
 @endphp
 <!doctype html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title }} · CampusBooking</title>
+    <title>{{ $pageTitle }} · Ruang Kampus</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="{{ $account && !$public ? 'workspace' : 'public-page' }}" x-data="{ sidebarOpen: false }" x-bind:class="{ 'sidebar-open': sidebarOpen }" x-on:keydown.escape="sidebarOpen = false">
+<body class="{{ $account && !$public ? 'workspace' : 'public-page' }}">
 <a href="#content" class="skip-link">Lewati ke konten</a>
 @if ($account && !$public)
-    <aside class="sidebar" id="sidebar">
-        <a class="brand" href="{{ route('dashboard') }}"><span class="brand-icon"><i data-lucide="graduation-cap"></i></span> CampusBooking</a>
-        <nav aria-label="Navigasi utama">
-            @unless($enrolling)
-                <p class="nav-label">{{ $admin ? 'ADMINISTRASI' : 'PEMINJAMAN' }}</p>
-                @foreach ($links as $label => [$route, $icon])
-                    <a href="{{ route($route) }}" @if(request()->routeIs($route)) aria-current="page" @endif><i data-lucide="{{ $icon }}"></i>{{ $label }}</a>
-                @endforeach
-            @endunless
-            <p class="nav-label">AKUN</p>
-            @unless($enrolling)
-                <a href="{{ route('notifications') }}"><i data-lucide="bell"></i>Notifikasi</a>
-                <a href="{{ route('profile') }}"><i data-lucide="circle-user-round"></i>Profil Saya</a>
-            @endunless
-            <a href="{{ route('security') }}"><i data-lucide="lock-keyhole"></i>Keamanan Akun</a>
-            <form method="post" action="{{ route('logout') }}">@csrf<button type="submit"><i data-lucide="log-out"></i>Keluar</button></form>
-        </nav>
+    <aside class="sidebar">
+        <x-brand :href="route('dashboard')" />
+        <p class="nav-label">Ruang kerja / {{ $roleLabel }}</p>
+        <x-workspace-nav :links="$links" />
     </aside>
     <div class="workspace-main">
         <header class="topbar">
-            <button type="button" class="secondary mobile-toggle" x-on:click="sidebarOpen = !sidebarOpen" aria-controls="sidebar" x-bind:aria-expanded="sidebarOpen.toString()"><i data-lucide="menu"></i>Menu</button>
-            <span class="top-context">{{ $admin ? 'Portal Admin' : 'Portal Pengguna' }}</span>
-            <span class="account-chip"><span class="avatar">{{ mb_substr($account->name, 0, 1) }}</span>{{ $account->name }}</span>
+            <nav class="top-context" aria-label="Breadcrumb">
+                <span>{{ $roleLabel }}</span><span aria-hidden="true">/</span><span aria-current="page">{{ $pageTitle }}</span>
+            </nav>
+            <x-workspace-tools :account="$account" :enrolling="$enrolling" />
+            <div class="mobile-topbar">
+                <x-brand :href="route('dashboard')" />
+                <button type="button" class="workspace-icon" data-drawer-open aria-label="Buka navigasi" aria-controls="mobile-navigation" aria-expanded="false"><i data-lucide="menu" aria-hidden="true"></i></button>
+            </div>
         </header>
+        <dialog id="mobile-navigation" class="mobile-drawer" aria-labelledby="mobile-navigation-title">
+            <div class="drawer-header">
+                <x-brand :href="route('dashboard')" />
+                <button type="button" class="workspace-icon" data-drawer-close aria-label="Tutup navigasi" autofocus><i data-lucide="menu" aria-hidden="true"></i></button>
+            </div>
+            <div class="drawer-content">
+                <h2 id="mobile-navigation-title">Navigasi {{ $roleLabel }}</h2>
+                <p>Pilih halaman.</p>
+                <x-workspace-nav :links="$links" mobile />
+            </div>
+        </dialog>
 @else
     <header class="public-nav">
-        <a class="brand" href="{{ route('home') }}"><span class="brand-icon"><i data-lucide="graduation-cap"></i></span> CampusBooking</a>
-        <a class="button secondary" href="{{ $account ? route('dashboard') : route('login') }}">{{ $account ? 'Dashboard' : 'Masuk' }}</a>
+        <x-brand :href="route('home')" />
+        <nav aria-label="Navigasi publik">
+            <a class="public-nav-link" href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>Beranda</a>
+            <a class="public-nav-link" href="{{ route('home') }}#fasilitas">Fasilitas</a>
+            <a class="button public-entry" href="{{ $account ? route('dashboard') : route('login') }}">{{ $account ? 'Dashboard' : 'Masuk' }}</a>
+        </nav>
     </header>
 @endif
-<main id="content" class="{{ $account && !$public ? 'content' : 'public-content' }}">
-    @if ($account && !$public)<h1>{{ $title }}</h1>@endif
+<main id="content" tabindex="-1" class="{{ $account && !$public ? 'content' : 'public-content' }}">
+    @if ($account && !$public)<h1>{{ $pageTitle }}</h1>@endif
     @if (session('message') || session('status'))<p class="alert" role="status">{{ session('message') ?? session('status') }}</p>@endif
-    @if ($errors->any())
+    @if ($showErrors && $errors->any())
         <div class="alert error" role="alert"><p>Periksa kembali isian Anda.</p><ul>
         @foreach ($errors->all() as $message)<li>{{ $message }}</li>@endforeach
         </ul></div>
     @endif
     {{ $slot }}
 </main>
-@if ($account && !$public)</div>@else<footer class="public-footer">CampusBooking · Prototipe akademik</footer>@endif
+@if ($account && !$public)</div>@else<footer class="public-footer">Ruang Kampus · Prototipe akademik PCR</footer>@endif
+@if($account && !$public)<x-confirm-dialog />@endif
 </body>
 </html>

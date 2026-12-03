@@ -1,0 +1,50 @@
+@theme {
+    --color-campus-navy: #1e3a8a;
+    --color-campus-blue: #2563eb;
+    --color-campus-bg: #f8fafc;
+    --color-campus-white: #ffffff;
+    --color-campus-border: #e2e8f0;
+    --color-campus-ink: #0f172a;
+    --color-campus-muted: #64748b;
+    --color-campus-green: #16a34a;
+    --color-campus-amber: #d97706;
+    --color-campus-red: #dc2626;
+    --color-campus-pale: #eff6ff;
+    --color-campus-dark: #142658;
+
+    --text-campus-title: 2rem;
+    --text-campus-section: 1.25rem;
+    --text-campus-body: .875rem;
+    --text-campus-label: .75rem;
+}
+
+:root {
+    --campus-grid-gutter: 24px;
+    --campus-mobile-margin: 20px;
+    --campus-sidebar-width: 248px;
+    --campus-topbar-height: 72px;
+    --campus-public-nav-height: 106px;
+    --campus-mobile-nav-height: 70px;
+    --campus-button-height: 42px;
+    --campus-control-height: 43px;
+    --campus-status-height: 28px;
+    --campus-status-padding: 10px;
+    --campus-status-gap: 6px;
+    --campus-status-radius: 14px;
+    --campus-status-text: 11px;
+    --campus-pending-bg: #fef3c7;
+    --campus-pending-ink: #854d0e;
+    --campus-approved-bg: #dcfce7;
+    --campus-approved-ink: #166534;
+    --campus-rejected-bg: #fee2e2;
+    --campus-rejected-ink: #991b1b;
+    --campus-cancelling-bg: #ffedd5;
+    --campus-cancelling-ink: #9a3412;
+    --campus-neutral-bg: #f1f5f9;
+    --campus-neutral-ink: #475569;
+
+    /* Existing component defaults pending page-specific references. */
+    --campus-control-radius: .55rem;
+    --campus-card-radius: .9rem;
+    --campus-card-shadow: 0 3px 8px #1c345008;
+}

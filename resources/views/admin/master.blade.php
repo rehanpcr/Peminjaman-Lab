@@ -1,23 +1,41 @@
 @php
-    $titles = ['buildings' => 'Gedung', 'rooms' => 'Ruangan & Laboratorium', 'blocks' => 'Jadwal Blokir', 'accounts' => 'Pengguna'];
+    $titles = ['buildings' => 'Pengelolaan Gedung', 'rooms' => 'Pengelolaan Fasilitas', 'blocks' => 'Blokir Jadwal', 'accounts' => 'Pengelolaan Pengguna'];
+    $labels = ['buildings' => 'gedung', 'rooms' => 'fasilitas', 'blocks' => 'jadwal blokir', 'accounts' => 'pengguna'];
+    $label = $labels[$resource];
+    $pageTitle = $records ? $titles[$resource] : ($record ? 'Edit ' : 'Tambah ').ucfirst($label);
     $route = 'admin.'.$resource;
 @endphp
-<x-shell :title="$titles[$resource]">
+<x-shell :title="$pageTitle">
+@if(in_array($resource, ['rooms', 'blocks', 'buildings'], true))
+<x-route-tabs :links="['admin.rooms.index' => 'Data Fasilitas', 'admin.blocks.index' => 'Blokir Jadwal', 'admin.buildings.index' => 'Gedung']" />
+@endif
 @if($records)
-<section class="card">
-<div class="intro"><h2>Daftar {{ $titles[$resource] }}</h2><a class="button" href="{{ route($route.'.create') }}"><i data-lucide="plus"></i>Tambah</a></div>
+<div class="intro"><p>{{ $resource === 'blocks' ? 'Tutup slot fasilitas untuk pemeliharaan atau kegiatan internal.' : 'Kelola data '.$label.' yang digunakan aplikasi.' }}</p><a class="button navy-button" href="{{ route($route.'.create') }}"><i data-lucide="plus" aria-hidden="true"></i>Tambah {{ $label }}</a></div>
+@if($resource === 'blocks')
+<section class="card calendar-panel section-space">
+    <h2>Kalender jadwal</h2>
+    <label class="field"><span>Fasilitas</span><select id="calendar-room"><option value="">Semua fasilitas</option>
+        @foreach($records->getCollection()->pluck('room')->unique('id') as $room)<option value="{{ $room->id }}">{{ $room->name }}</option>@endforeach
+    </select></label>
+    <p id="calendar-feedback" class="calendar-loading" role="status">Memuat kalender…</p>
+    <div id="calendar" data-events="{{ route('calendar.events') }}"></div>
+</section>
+@endif
+<section class="card section-space">
+<h2>Daftar {{ $label }}</h2>
 <div class="table-wrap"><table><thead><tr><th scope="col">Nama / Jadwal</th><th scope="col">Informasi</th><th scope="col">Status / Alasan</th><th scope="col">Tindakan</th></tr></thead>
 <tbody>@forelse($records as $item)<tr>
 @if($resource === 'blocks')<td>{{ $item->room->name }}</td><td>{{ \App\Support\CampusTime::display($item->starts_at, 'd/m/Y H:i') }} – {{ \App\Support\CampusTime::display($item->ends_at, 'd/m/Y H:i') }}</td><td>{{ $item->reason }}</td>
 @else<td>{{ $item->name }}</td><td>{{ $item->code ?? $item->email }}
 @if($resource === 'rooms') · {{ $item->building->name }} · {{ $item->capacity }} peserta @endif
-@if($resource === 'buildings') · {{ $item->rooms_count }} fasilitas @endif</td><td>{{ $item->active ? 'Aktif' : 'Nonaktif' }}</td>@endif
+@if($resource === 'buildings') · {{ $item->rooms_count }} fasilitas @endif</td><td><span class="badge {{ $item->active ? 'status-disetujui' : 'status-dibatalkan' }}">{{ $item->active ? 'Aktif' : 'Nonaktif' }}</span></td>@endif
 <td><a href="{{ route($route.'.edit', $item) }}">Ubah</a></td></tr>
 @empty<tr><td colspan="4">Belum ada data.</td></tr>@endforelse</tbody></table></div>{{ $records->links() }}
 </section>
 @else
-<section class="card form-card"><h2>{{ $record ? 'Ubah data' : 'Tambah data' }}</h2>
-<form method="post" action="{{ $record ? route($route.'.update', $record) : route($route.'.store') }}" class="stack">
+<section class="card form-card"><h2>Detail {{ $label }}</h2>
+<form method="post" action="{{ $record ? route($route.'.update', $record) : route($route.'.store') }}" class="stack"
+      @if($resource === 'accounts' && $record) data-confirm-account-status data-confirm-title="Simpan perubahan akun?" data-confirm="Perubahan status akun memengaruhi akses pengguna." @endif>
 @csrf @if($record) @method('PATCH') @endif
 @if($resource === 'blocks')
     <label class="field"><span>Ruangan</span><select name="room_id" required><option value="">Pilih</option>@foreach($rooms as $room)<option value="{{ $room->id }}" @selected((int)old('room_id', $record?->room_id) === $room->id)>{{ $room->name }}</option>@endforeach</select></label>
@@ -45,7 +63,7 @@
     @endif
     <label class="field"><span>Status</span><select name="active"><option value="1" @selected((bool)old('active', $record?->active ?? true))>Aktif</option><option value="0" @selected(!(bool)old('active', $record?->active ?? true))>Nonaktif</option></select></label>
 @endif
-<div class="actions"><button>Simpan</button><a href="{{ route($route.'.index') }}">Kembali</a></div>
+<div class="actions"><a class="button outline-button" href="{{ route($route.'.index') }}">Kembali</a><button class="navy-button">Simpan</button></div>
 </form>
 @if($record && $resource === 'blocks')
 <form class="section-space" method="post" action="{{ route('admin.blocks.destroy', $record) }}" data-confirm="Hapus jadwal blokir ini?">@csrf @method('DELETE')<button class="danger">Hapus jadwal blokir</button></form>
