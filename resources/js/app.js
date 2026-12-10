@@ -2,14 +2,16 @@ import Alpine from '@alpinejs/csp';
 import '@fontsource-variable/inter';
 import './workspace';
 import {
-    ArrowRight, Bell, CalendarDays, CalendarX, CircleCheck, ClipboardList,
-    Clock, DoorOpen, Eye, Menu, Plus, createIcons,
+    ArrowRight, Bell, Building2, CalendarDays, CalendarX, ChartColumn, Circle, CircleCheck,
+    ClipboardList, Clock, DoorOpen, Eye, History, LayoutDashboard, LogOut, Menu, Plus,
+    Shield, User, Users, createIcons,
 } from 'lucide';
 
 Alpine.start();
 createIcons({ icons: {
-    ArrowRight, Bell, CalendarDays, CalendarX, CircleCheck, ClipboardList,
-    Clock, DoorOpen, Eye, Menu, Plus,
+    ArrowRight, Bell, Building2, CalendarDays, CalendarX, ChartColumn, Circle, CircleCheck,
+    ClipboardList, Clock, DoorOpen, Eye, History, LayoutDashboard, LogOut, Menu, Plus,
+    Shield, User, Users,
 } });
 
 document.querySelectorAll('[data-password-toggle]').forEach(button => {

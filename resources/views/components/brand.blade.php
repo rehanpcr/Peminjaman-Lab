@@ -1,5 +1,4 @@
 @props(['href'])
 <a class="campus-brand" href="{{ $href }}">
-    <span class="campus-monogram" aria-hidden="true">RK</span>
-    <span><strong>Ruang Kampus</strong><small>Prototipe akademik PCR</small></span>
+    <img src="{{ asset('assets/logo-politeknik-caltex-riau.png') }}" alt="Politeknik Caltex Riau" width="5000" height="613">
 </a>

@@ -14,6 +14,7 @@
             <div class="card-grid landing-facilities">
                 @forelse ($rooms as $room)
                     <article class="card facility-preview">
+                        <x-facility-image :room="$room" />
                         <p class="facility-type">{{ $room->type === 'laboratorium' ? 'Laboratorium' : 'Ruangan' }}</p>
                         <h3>{{ $room->name }}</h3>
                         <p>{{ $room->building->name }} · Lantai {{ $room->floor }} · {{ $room->capacity }} peserta</p>

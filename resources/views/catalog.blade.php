@@ -8,7 +8,9 @@
 <x-field label="Tanggal (WIB)" name="date" type="date" :value="request('date')" /><x-field label="Jam mulai" name="start" type="time" :value="request('start')" />
 <x-field label="Jam selesai" name="end" type="time" :value="request('end')" /><button>Filter</button></form></section>
 <div class="card-grid landing-facilities section-space">@forelse($rooms as $room)
-<article class="card facility-preview"><p class="facility-type">{{ $room->type }}</p>
+<article class="card facility-preview">
+<x-facility-image :room="$room" />
+<p class="facility-type">{{ $room->type }}</p>
 <h2>{{ $room->name }}</h2><p>{{ $room->code }} · {{ $room->building->name }} · Lantai {{ $room->floor }}</p>
 <p>{{ $room->capacity }} peserta @if($room->equipment) · {{ $room->equipment }} @endif</p><p>{{ $room->description }}</p>
 <div class="actions"><a class="button outline-button" href="{{ route('calendar', ['room_id' => $room->id]) }}">Lihat jadwal</a>

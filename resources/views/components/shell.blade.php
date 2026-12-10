@@ -23,7 +23,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $pageTitle }} · Ruang Kampus</title>
+    <title>{{ $pageTitle }} · Politeknik Caltex Riau</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="{{ $account && !$public ? 'workspace' : 'public-page' }}">
@@ -76,7 +76,7 @@
     @endif
     {{ $slot }}
 </main>
-@if ($account && !$public)</div>@else<footer class="public-footer">Ruang Kampus · Prototipe akademik PCR</footer>@endif
+@if ($account && !$public)</div>@else<footer class="public-footer">Politeknik Caltex Riau · Prototipe akademik</footer>@endif
 @if($account && !$public)<x-confirm-dialog />@endif
 </body>
 </html>

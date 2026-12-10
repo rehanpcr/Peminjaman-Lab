@@ -1,8 +1,8 @@
 @props(['title', 'description' => null])
 <x-shell :title="$title" :show-errors="false" public>
     <div class="auth-layout">
-        <aside class="auth-intro" aria-label="Tentang Ruang Kampus">
-            <p class="design-eyebrow"><i data-lucide="door-open" aria-hidden="true"></i> Ruang Kampus</p>
+        <aside class="auth-intro" aria-label="Tentang peminjaman fasilitas kampus">
+            <p class="design-eyebrow"><i data-lucide="door-open" aria-hidden="true"></i> Politeknik Caltex Riau</p>
             <h2>Kelola peminjaman dalam satu tempat.</h2>
             <p>Periksa jadwal, ajukan peminjaman, dan ikuti statusnya melalui akun Anda.</p>
         </aside>
